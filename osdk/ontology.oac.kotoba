@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-3122
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.manufacturingsupervisionisco3122.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-3122")
+  (:iri-base "https://itonami.cloud/ns/manufacturing-supervision-isco-3122#")
+
+  (class :manufacturing-supervision-isco-3122/ProductionEquipment
+    (:extends [:kotoba/Resource])
+    (:implements [:manufacturing-supervision-isco-3122/DomainGovernedArtifact])
+    (:primary-key :manufacturing-supervision-isco-3122/entityId)
+    (:required [:manufacturing-supervision-isco-3122/entityId :manufacturing-supervision-isco-3122/equipmentTag :manufacturing-supervision-isco-3122/lineZone :manufacturing-supervision-isco-3122/operationalStatus :manufacturing-supervision-isco-3122/lastInspectionTimestamp :manufacturing-supervision-isco-3122/safetyHoldActive])
+    (:invariant "For every action with governorLevel >= safety-critical, a corresponding AuditLedgerEntry with governorDecision == approved must exist before")
+    (:meaning "Enforces that no safety-critical or high-risk action executes without an explicit governor approval recorded in the audit ledger."))
+
+  (class :manufacturing-supervision-isco-3122/SafetyWalkthrough
+    (:extends [:kotoba/Resource])
+    (:implements [:manufacturing-supervision-isco-3122/DomainGovernedArtifact])
+    (:primary-key :manufacturing-supervision-isco-3122/entityId)
+    (:required [:manufacturing-supervision-isco-3122/entityId :manufacturing-supervision-isco-3122/walkthroughDate :manufacturing-supervision-isco-3122/coverageArea :manufacturing-supervision-isco-3122/findingsCount :manufacturing-supervision-isco-3122/evidenceCaptured :manufacturing-supervision-isco-3122/complianceRating])
+    (:invariant "A SupervisionActor's actorIdentity must resolve to a registered identity in the governor's profile registry, and any profile change must be")
+    (:meaning "Ensures the supervision actor's identity is cryptographically verifiable and bound to the governor profile."))
+
+  (class :manufacturing-supervision-isco-3122/SupervisionActor
+    (:extends [:kotoba/Resource])
+    (:implements [:manufacturing-supervision-isco-3122/DomainGovernedArtifact])
+    (:primary-key :manufacturing-supervision-isco-3122/entityId)
+    (:required [:manufacturing-supervision-isco-3122/entityId :manufacturing-supervision-isco-3122/actorIdentity :manufacturing-supervision-isco-3122/governorProfile :manufacturing-supervision-isco-3122/actionProposalCount :manufacturing-supervision-isco-3122/governanceApprovalRate :manufacturing-supervision-isco-3122/activeSince])
+    (:invariant "A SafetyWalkthrough with evidenceCaptured == false and findingsCount > 0 must be flagged for mandatory re-capture before compliance rating i")
+    (:meaning "Guarantees that every safety walkthrough has sufficient evidence for regulatory and internal compliance review."))
+
+  (class :manufacturing-supervision-isco-3122/ManufacturingGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:manufacturing-supervision-isco-3122/DomainGovernedArtifact])
+    (:primary-key :manufacturing-supervision-isco-3122/entityId)
+    (:required [:manufacturing-supervision-isco-3122/entityId :manufacturing-supervision-isco-3122/governorLevel :manufacturing-supervision-isco-3122/gatePolicyVersion :manufacturing-supervision-isco-3122/totalGateDecisions :manufacturing-supervision-isco-3122/escalationThreshold :manufacturing-supervision-isco-3122/lastPolicyUpdate])
+    (:invariant "Each AuditLedgerEntry's ledgerHash must incorporate the previous entry's ledgerHash, forming a tamper-evident chain; no update operation is")
+    (:meaning "Protects the audit trail from tampering by ensuring entries are hash-chained and append-only."))
+
+  (class :manufacturing-supervision-isco-3122/QualityControlFinding
+    (:extends [:kotoba/Resource])
+    (:implements [:manufacturing-supervision-isco-3122/DomainGovernedArtifact])
+    (:primary-key :manufacturing-supervision-isco-3122/entityId)
+    (:required [:manufacturing-supervision-isco-3122/entityId :manufacturing-supervision-isco-3122/findingSeverity :manufacturing-supervision-isco-3122/detectedBy :manufacturing-supervision-isco-3122/resolutionStatus :manufacturing-supervision-isco-3122/resolutionTimestamp :manufacturing-supervision-isco-3122/governorOverrideRequired])
+    (:invariant "When ProductionEquipment.safetyHoldActive transitions from true to false, a ManufacturingGovernor gate decision must be recorded in the Audi")
+    (:meaning "Ensures that clearing a safety hold on production equipment always requires governor intervention."))
+
+  (class :manufacturing-supervision-isco-3122/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:manufacturing-supervision-isco-3122/DomainGovernedArtifact])
+    (:primary-key :manufacturing-supervision-isco-3122/entityId)
+    (:required [:manufacturing-supervision-isco-3122/entityId :manufacturing-supervision-isco-3122/eventTimestamp :manufacturing-supervision-isco-3122/eventType :manufacturing-supervision-isco-3122/actorRef :manufacturing-supervision-isco-3122/governorDecision :manufacturing-supervision-isco-3122/ledgerHash])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit record capturing a governance decision, action execution, or evidence capture event."))
+
+  (relation :manufacturing-supervision-isco-3122/equipmentInspectedBy
+    (:from :manufacturing-supervision-isco-3122/ProductionEquipment)
+    (:to :manufacturing-supervision-isco-3122/SafetyWalkthrough)
+    (:foreign-key :manufacturing-supervision-isco-3122/entityId))
+
+  (relation :manufacturing-supervision-isco-3122/actorProposesToGovernor
+    (:from :manufacturing-supervision-isco-3122/SupervisionActor)
+    (:to :manufacturing-supervision-isco-3122/ManufacturingGovernor)
+    (:foreign-key :manufacturing-supervision-isco-3122/entityId))
+
+  (relation :manufacturing-supervision-isco-3122/findingDetectedOnEquipment
+    (:from :manufacturing-supervision-isco-3122/QualityControlFinding)
+    (:to :manufacturing-supervision-isco-3122/ProductionEquipment)
+    (:foreign-key :manufacturing-supervision-isco-3122/entityId))
+
+  (relation :manufacturing-supervision-isco-3122/governorDecisionLogged
+    (:from :manufacturing-supervision-isco-3122/ManufacturingGovernor)
+    (:to :manufacturing-supervision-isco-3122/AuditLedgerEntry)
+    (:foreign-key :manufacturing-supervision-isco-3122/entityId))
+
+  (relation :manufacturing-supervision-isco-3122/actorActionAudited
+    (:from :manufacturing-supervision-isco-3122/SupervisionActor)
+    (:to :manufacturing-supervision-isco-3122/AuditLedgerEntry)
+    (:foreign-key :manufacturing-supervision-isco-3122/entityId))
+
+  (action :manufacturing-supervision-isco-3122/propose-equipment-inspection
+    (:target :manufacturing-supervision-isco-3122/SupervisionActor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "The floor-monitoring robot proposes an equipment-status inspection action, which is then gated by the Manufacturing Supervision Governor."))
+
+  (action :manufacturing-supervision-isco-3122/gate-safety-critical-action
+    (:target :manufacturing-supervision-isco-3122/ManufacturingGovernor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "The governor reviews and gates a high-risk or safety-critical action such as clearing a safety hold or overriding a quality-control failure."))
+
+  (action :manufacturing-supervision-isco-3122/capture-walkthrough-evidence
+    (:target :manufacturing-supervision-isco-3122/SafetyWalkthrough)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records photographic or sensor evidence captured during a safety walkthrough, linking findings to the walkthrough record."))
+
+  (action :manufacturing-supervision-isco-3122/escalate-quality-finding
+    (:target :manufacturing-supervision-isco-3122/QualityControlFinding)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Escalates a quality-control finding to the governor when the resolution requires a safety-critical override or exceeds the actor's authority."))
+
+  (action :manufacturing-supervision-isco-3122/append-audit-ledger-entry
+    (:target :manufacturing-supervision-isco-3122/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable entry to the audit ledger recording a governance decision, action execution, or evidence capture event."))
+
+)
