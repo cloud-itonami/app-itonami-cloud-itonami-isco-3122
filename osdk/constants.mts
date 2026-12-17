@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-isco-3122" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isco-312-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.manufacturingsupervisionisco3122" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.isco3122" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIsco3122" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Manufacturing Supervision Practice Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Governed ontology for an independent manufacturing supervisor practice where a floor-monitoring robot performs equipment-status checks and safety-walkthrough evidence capture under a governor-gated ac" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/manufacturing-supervision-isco-3122-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISCO-3122 Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISCO-3122: cloud-itonami-isco-3122" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.ShokugyoGyoseiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "isco3122ToRepositoryAnchor",
+    "fromObject": "Isco3122SchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "isco3122ToCanonicalParent",
+    "fromObject": "Isco3122SchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 9 as const;
+export const SDK_PACKAGE_NAME = "@itonami/isco-3122-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,33 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "ProductionEquipment": "entityId",
-  "SafetyWalkthrough": "entityId",
-  "SupervisionActor": "entityId",
-  "ManufacturingGovernor": "entityId",
-  "QualityControlFinding": "entityId",
-  "AuditLedgerEntry": "entityId"
+  "Isco3122SchemeEntry": "schemeEntryId",
+  "Isco3122ConceptNode": "conceptNodeId",
+  "Isco3122CrosswalkEdge": "crosswalkEdgeId",
+  "Isco3122Receipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "propose-equipment-inspection": {
-    "objectType": "SupervisionActor",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Isco3122SchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "gate-safety-critical-action": {
-    "objectType": "ManufacturingGovernor",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Isco3122ConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "capture-walkthrough-evidence": {
-    "objectType": "SafetyWalkthrough",
-    "primaryKey": "entityId"
-  },
-  "escalate-quality-finding": {
-    "objectType": "QualityControlFinding",
-    "primaryKey": "entityId"
-  },
-  "append-audit-ledger-entry": {
-    "objectType": "AuditLedgerEntry",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Isco3122CrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

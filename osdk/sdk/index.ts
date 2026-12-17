@@ -1,22 +1,16 @@
-export {
-  appendAuditLedgerEntry,
-  captureWalkthroughEvidence,
-  escalateQualityFinding,
-  gateSafetyCriticalAction,
-  proposeEquipmentInspection,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AuditLedgerEntry,
-  ManufacturingGovernor,
-  ProductionEquipment,
-  QualityControlFinding,
-  SafetyWalkthrough,
-  SupervisionActor,
+  RepositoryAnchor,
+  Isco3122ConceptNode,
+  Isco3122CrosswalkEdge,
+  Isco3122Receipt,
+  Isco3122SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
