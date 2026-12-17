@@ -1,6 +1,6 @@
-export { AuditLedgerEntry } from './objects/AuditLedgerEntry.js';
-export { ManufacturingGovernor } from './objects/ManufacturingGovernor.js';
-export { ProductionEquipment } from './objects/ProductionEquipment.js';
-export { QualityControlFinding } from './objects/QualityControlFinding.js';
-export { SafetyWalkthrough } from './objects/SafetyWalkthrough.js';
-export { SupervisionActor } from './objects/SupervisionActor.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { Isco3122ConceptNode } from './objects/Isco3122ConceptNode.js';
+export { Isco3122CrosswalkEdge } from './objects/Isco3122CrosswalkEdge.js';
+export { Isco3122Receipt } from './objects/Isco3122Receipt.js';
+export { Isco3122SchemeEntry } from './objects/Isco3122SchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
